@@ -182,7 +182,7 @@ export interface GeneralExtras {
   autoCheckUpdates: boolean;
   /** System Settings › Updates › Plugins: announce newer versions of installed plugins. */
   autoCheckPluginUpdates: boolean;
-  /** Download them without asking; they are installed the next time OpenIDEA starts. */
+  /** Download them without asking; they are installed the next time Kode starts. */
   autoDownloadPluginUpdates: boolean;
   /** System Settings: no network requests the user did not ask for. */
   blockBackgroundRequests: boolean;
@@ -217,9 +217,9 @@ export interface NotificationsValid {
   sound: boolean;
   /** Sound of each agent event, whatever `sound` says; `none` leaves it to `sound`. */
   agentSounds: AgentSoundsValid;
-  /** Mirror balloon notifications to the OS when no OpenIDEA window is focused. */
+  /** Mirror balloon notifications to the OS when no Kode window is focused. */
   systemNotifications: boolean;
-  /** Flash the taskbar or Dock icon when an agent waits for an answer and no OpenIDEA window is focused. */
+  /** Flash the taskbar or Dock icon when an agent waits for an answer and no Kode window is focused. */
   flashTaskbarOnAgentRequest: boolean;
   /** Show the number of agent tasks waiting for the user on the app's icon. */
   showAgentTasksOnAppIcon: boolean;

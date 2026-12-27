@@ -1202,9 +1202,7 @@ function signedInText({ email, organization }: ClaudeAuthStatus): string {
 }
 
 function executableDetail(install: AgentExecutable): string | undefined {
-  return (
-    [install.version, install.managed ? tx("Installed by OpenIDEA") : null].filter(Boolean).join(" · ") || undefined
-  );
+  return [install.version, install.managed ? tx("Installed by Kode") : null].filter(Boolean).join(" · ") || undefined;
 }
 
 function ProviderSettings({

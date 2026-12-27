@@ -1935,8 +1935,7 @@ export function AndroidPreviewPane({
                 </div>
                 <div className={styles.stateBody}>
                   <T>
-                    Compile the module so OpenIDEA can scan @Preview and Multipreview annotations from compiled
-                    bytecode.
+                    Compile the module so Kode can scan @Preview and Multipreview annotations from compiled bytecode.
                   </T>
                 </div>
                 <div className={styles.stateActions}>

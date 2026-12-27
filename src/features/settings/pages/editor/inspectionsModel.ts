@@ -460,7 +460,7 @@ export function parseInspectionProfile(text: string): ParsedInspectionProfile {
   }
   const o = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
   if (!o || o.format !== INSPECTION_PROFILE_FORMAT) {
-    throw new InspectionProfileParseError(tx("The file is not an OpenIDEA inspection profile."));
+    throw new InspectionProfileParseError(tx("The file is not an Kode inspection profile."));
   }
   if (o.version !== INSPECTION_PROFILE_VERSION) {
     throw new InspectionProfileParseError(tx`Unsupported inspection profile version ${String(o.version)}.`);

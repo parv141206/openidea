@@ -86,6 +86,7 @@ function NotebookDocument({ session }: { session: NotebookSession }) {
   const cells = session.cells();
   const outlineKey = tabId ? JSON.stringify(cells.map((cell, index) => [cell.id, cellOutlineLabel(cell, index)])) : "";
   const active = cells.find((cell) => cell.id === selected) ?? cells.find((cell) => cell.cellType === "code");
+  const activeIndex = active ? cells.indexOf(active) : -1;
   const invoke = useCallback(
     (work: Promise<unknown>) => {
       void work.catch((error) => session.report(error));
@@ -219,31 +220,50 @@ function NotebookDocument({ session }: { session: NotebookSession }) {
       }}
     >
       <div className={styles.toolbar} role="toolbar" aria-label={tx("Notebook toolbar")}>
-        <Button
-          size="small"
-          variant="primary"
+        <IconButton
+          icon="plus"
+          title="Insert Code Cell Below"
+          disabled={disabled}
+          onClick={() =>
+            session.edit({ type: "insertCell", after: active?.id ?? cells.at(-1)?.id ?? null, cellType: "code" })
+          }
+        />
+        <span className={styles.separator} />
+        <IconButton
+          icon="arrow-up"
+          title="Move Cell Up"
+          disabled={disabled || !active || activeIndex <= 0}
+          onClick={() =>
+            active && session.edit({ type: "moveCell", cell: active.id, before: cells[activeIndex - 1]!.id })
+          }
+        />
+        <IconButton
+          icon="arrow-down"
+          title="Move Cell Down"
+          disabled={disabled || !active || activeIndex < 0 || activeIndex >= cells.length - 1}
+          onClick={() =>
+            active && session.edit({ type: "moveCell", cell: active.id, before: cells[activeIndex + 2]?.id ?? null })
+          }
+        />
+        <span className={styles.separator} />
+        <IconButton
           icon="run"
+          title="Run Cell"
           disabled={disabled || state.running || active?.cellType !== "code"}
           onClick={() => active && invoke(session.execute([active.id]))}
-        >
-          Run Cell
-        </Button>
-        <Button
-          size="small"
-          icon="debug"
-          disabled={disabled || state.running || active?.cellType !== "code"}
-          onClick={() => active && invoke(debugCell(session, active.id))}
-        >
-          Debug Cell
-        </Button>
-        <Button
-          size="small"
-          icon="run"
+        />
+        <IconButton
+          icon="gutter-run-all"
+          title="Run All"
           disabled={disabled || state.running || !cells.some((cell) => cell.cellType === "code")}
           onClick={() => invoke(session.execute())}
-        >
-          Run All
-        </Button>
+        />
+        <IconButton
+          icon="debug"
+          title="Debug Cell"
+          disabled={disabled || state.running || active?.cellType !== "code"}
+          onClick={() => active && invoke(debugCell(session, active.id))}
+        />
         <IconButton
           icon="stop"
           title="Interrupt Kernel"

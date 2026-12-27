@@ -1,5 +1,5 @@
 /**
- * Settings › Account: signing in to the optional OpenIDEA account in the web browser, the
+ * Settings › Account: signing in to the optional Kode account in the web browser, the
  * computers it is signed in on, and its data. Everything here applies at once.
  */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -128,7 +128,7 @@ function SignIn({ run }: { run: Run }) {
   return (
     <Section title="Account">
       <p className={styles.text}>
-        <T>Sign in to rate and review plugins. Everything else in OpenIDEA works without an account.</T>
+        <T>Sign in to rate and review plugins. Everything else in Kode works without an account.</T>
       </p>
       <div className={styles.actions}>
         {waiting ? (
@@ -141,8 +141,8 @@ function SignIn({ run }: { run: Run }) {
       </div>
       <p className={styles.hint}>
         <T>
-          OpenIDEA receives your public GitHub name and picture, and stores this computer's name with the sign-in. It
-          gets no access to your repositories.
+          Kode receives your public GitHub name and picture, and stores this computer's name with the sign-in. It gets
+          no access to your repositories.
         </T>{" "}
         <PolicyLink page="privacy" />
       </p>

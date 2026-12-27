@@ -1,10 +1,10 @@
 /**
- * JetBrains plugins (`installed.txt`, `disabled_plugins.txt`) → OpenIDEA: the marketplace
+ * JetBrains plugins (`installed.txt`, `disabled_plugins.txt`) → Kode: the marketplace
  * plugins that do the same job, offered for install, and IdeaVim as the built-in Vim emulation.
  */
 import type { MarketPlugin } from "@/bindings";
 
-/** JetBrains plugin id → the OpenIDEA marketplace plugin that does the same job. */
+/** JetBrains plugin id → the Kode marketplace plugin that does the same job. */
 export const JETBRAINS_PLUGINS: Readonly<Record<string, string>> = {
   "String Manipulation": "bertyhell.string-manipulation",
   MavenRunHelper: "fsantomero.maven-helper",
@@ -26,17 +26,17 @@ export const JETBRAINS_PLUGINS: Readonly<Record<string, string>> = {
 };
 
 const IDEAVIM = "IdeaVIM";
-/** Plugins whose job OpenIDEA does without one (besides IdeaVim). */
+/** Plugins whose job Kode does without one (besides IdeaVim). */
 const BUILT_IN: Readonly<Record<string, string>> = { "com.intellij.lang.jsgraphql": "GraphQL" };
 
 export interface JetBrainsPluginsImport {
   /** IdeaVim is installed and enabled: turn on the Vim emulation. */
   vim: boolean;
-  /** Plugins OpenIDEA covers without installing anything. */
+  /** Plugins Kode covers without installing anything. */
   builtIn: string[];
   /** Plugins with a counterpart that are disabled in the JetBrains IDE (not offered). */
   disabled: string[];
-  /** JetBrains plugin ids OpenIDEA knows no counterpart for. */
+  /** JetBrains plugin ids Kode knows no counterpart for. */
   unmapped: string[];
   /** [JetBrains id, marketplace id] of the plugins to look up in the marketplace. */
   candidates: [string, string][];

@@ -23,7 +23,7 @@ const settled = (state: VcsState) =>
 
 /**
  * Stages new unversioned files reported by Git status when "Apply to files created
- * outside OpenIDEA" is enabled. A settled baseline protects files that already existed;
+ * outside Kode" is enabled. A settled baseline protects files that already existed;
  * watcher-created paths are admitted only after the baseline, while successful and failed
  * automatic additions stay handled for the project session.
  */

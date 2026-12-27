@@ -48,7 +48,7 @@ import styles from "./Swarm.module.css";
 
 type Tab = "overview" | "board" | "members" | "graph";
 
-const PRODUCT = "OpenIDEA";
+const PRODUCT = "Kode";
 
 const failed = (e: unknown) => void showError("Swarm", e instanceof Error ? e.message : String(e));
 

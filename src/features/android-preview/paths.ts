@@ -24,7 +24,7 @@ export function isAndroidMenuXmlPath(path: string): boolean {
   return ANDROID_MENU_XML.test(path);
 }
 
-/** Matches any XML resource file that OpenIDEA can render in Android Preview (layout, drawable, mipmap, menu). */
+/** Matches any XML resource file that Kode can render in Android Preview (layout, drawable, mipmap, menu). */
 export function isAndroidPreviewXmlPath(path: string): boolean {
   return isAndroidLayoutXmlPath(path) || isAndroidDrawableXmlPath(path) || isAndroidMenuXmlPath(path);
 }

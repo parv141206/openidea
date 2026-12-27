@@ -121,7 +121,7 @@ function Confirmation({ files }: { files: readonly AgentReviewFile[] }) {
       )}
       {unsure.length > 0 && (
         <>
-          <p>{tx("OpenIDEA does not know whether the agent made these files. They will be deleted too:")}</p>
+          <p>{tx("Kode does not know whether the agent made these files. They will be deleted too:")}</p>
           {list(unsure)}
         </>
       )}

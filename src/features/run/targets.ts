@@ -892,7 +892,7 @@ export function targetConfig(
     // Surefire's `#method` select methods, so one such test (or scope) has no run of its own.
     if (target.scalaTests || (method && /\.scala$/.test(relPath) && !target.junit)) return null;
     // Spock compiles a feature to a method of another name: the builds select it by the feature's name,
-    // OpenIDEA's JUnit runner can't.
+    // Kode's JUnit runner can't.
     if (target.spock) {
       const config = jvmTestConfig(file, target.className, method && spockFilter(method, file.kind));
       return config && { ...config, name: target.name };

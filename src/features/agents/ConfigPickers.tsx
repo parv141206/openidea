@@ -147,7 +147,7 @@ function optionLabel(option: AgentConfigOption, tx: ReturnType<typeof useTx>) {
   return option.id === "ultracode" && !isNativeUltracode(option) ? option.name : tx(option.name);
 }
 
-/** Agent text is shown verbatim. Approval text supplied by OpenIDEA uses the catalog. */
+/** Agent text is shown verbatim. Approval text supplied by Kode uses the catalog. */
 function pickerValueOption(option: AgentConfigOption, v: AgentConfigOption["values"][number]): SelectOption {
   const verbatim = !isClientApproval(option);
   return { value: v.value, label: v.name, verbatim, detail: v.description ?? undefined, verbatimDetail: verbatim };

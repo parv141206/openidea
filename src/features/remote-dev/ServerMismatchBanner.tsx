@@ -9,9 +9,9 @@ import styles from "./ServerMismatchBanner.module.css";
 /** Summary text describing why a P2P host's `openidea-server` does not match this desktop app. */
 export function serverMismatchText(host: string, mismatch: RemoteServerMismatch): string {
   if (mismatch.serverVersion !== mismatch.appVersion) {
-    return tx`openidea-server ${mismatch.serverVersion} on ${host} does not match OpenIDEA ${mismatch.appVersion}. Some features may not work until the server is updated.`;
+    return tx`openidea-server ${mismatch.serverVersion} on ${host} does not match Kode ${mismatch.appVersion}. Some features may not work until the server is updated.`;
   }
-  return tx`openidea-server on ${host} is a different build than this OpenIDEA app. Some features may not work until the server is updated.`;
+  return tx`openidea-server on ${host} is a different build than this Kode app. Some features may not work until the server is updated.`;
 }
 
 function sessionKey(session: RemoteSession | null): string | null {

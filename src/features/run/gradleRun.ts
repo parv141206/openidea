@@ -95,7 +95,7 @@ export function delegatedGradleConfig(config: RunConfig, module: string, ctx: De
     `-Dopenidea.run.args=${JSON.stringify(parsed.programArgs)}`,
     `-Dopenidea.run.jvmArgs=${JSON.stringify(parsed.vmArgs)}`,
     `-Dopenidea.run.env=${JSON.stringify(config.env ?? {})}`,
-    // No working directory: the project root, as when OpenIDEA or IDEA runs the class itself.
+    // No working directory: the project root, as when Kode or IDEA runs the class itself.
     `-Dopenidea.run.workingDir=${absolute(ctx.root, config.cwd ?? "")}`,
     // The JRE the configuration chose (its `java`); none: the project's toolchain.
     ...(config.command && config.command !== "java" ? [`-Dopenidea.run.java=${config.command}`] : []),

@@ -386,6 +386,12 @@
   color: rgb(0 0 0 / 0.7);
 }
 
+/* Unfocused window: grey lights, colour returns on hover (macOS). */
+.captionsMac.captionsInactive:not(:hover) .caption {
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--fg) 12%, transparent);
+}
+
 /* A narrow window leaves more room for widgets and window controls. */
 @media (max-width: 560px) {
   .bar {

@@ -1,7 +1,7 @@
 /**
  * `~/.openideavimrc` / `~/.ideavimrc`: the safe subset IdeaVim users keep in
  * their rc file — `set` options, `map` variants, `let mapleader` / `maplocalleader` — plus
- * IdeaVim's `:action <id>` / `<Action>(id)` mappings, which run OpenIDEA
+ * IdeaVim's `:action <id>` / `<Action>(id)` mappings, which run Kode
  * actions. `source` reads another file by the same rules, and `if` picks the
  * lines to read. Everything else is reported as ignored, never executed.
  */
@@ -340,7 +340,7 @@ export function parseVimrc(text: string, sources?: ReadonlyMap<string, string | 
   return { commands, ignored };
 }
 
-/** The OpenIDEA action for an `:action` argument: an IdeaVim id, or one of ours as is. */
+/** The Kode action for an `:action` argument: an IdeaVim id, or one of ours as is. */
 export function resolveActionId(id: string): string {
   return IDEA_ACTIONS[id] ?? id;
 }

@@ -499,7 +499,7 @@ export function installProblemText(problem: InstallProblem): string {
     case "engine": {
       const { by, requirement } = problem.need;
       const version = problem.version;
-      return tx`${by} requires ${requirement}. Version ${version} needs a newer OpenIDEA.`;
+      return tx`${by} requires ${requirement}. Version ${version} needs a newer Kode.`;
     }
     case "conflict": {
       const [first, second] = problem.needs as [PluginRequirement, PluginRequirement];

@@ -114,7 +114,7 @@ export function hasHostResourceData(host: HostMetrics | null | undefined): boole
   );
 }
 
-/** Status bar tooltip combining OpenIDEA's process breakdown with local machine headroom. */
+/** Status bar tooltip combining Kode's process breakdown with local machine headroom. */
 export function localResourceTooltip(summary: MemorySummary, host: HostMetrics | null | undefined): string {
   const parts = [indicatorTooltip(summary)];
   if (!host) return parts[0]!;

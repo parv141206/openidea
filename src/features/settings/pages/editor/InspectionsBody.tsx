@@ -240,7 +240,7 @@ export function InspectionsPage() {
     const { open } = await import("@/platform/dialog");
     const path = await open({
       multiple: false,
-      filters: [{ name: tx("OpenIDEA Inspection Profile"), extensions: ["json"] }],
+      filters: [{ name: tx("Kode Inspection Profile"), extensions: ["json"] }],
     });
     if (!path) return;
     let parsed: ParsedInspectionProfile;
@@ -273,7 +273,7 @@ export function InspectionsPage() {
     const path = await save({
       title: tx("Export Inspection Profile"),
       defaultPath: `${label.replace(/[/\\:*?"<>|]/g, "_")}.json`,
-      filters: [{ name: tx("OpenIDEA Inspection Profile"), extensions: ["json"] }],
+      filters: [{ name: tx("Kode Inspection Profile"), extensions: ["json"] }],
     });
     if (!path) return;
     try {

@@ -97,6 +97,30 @@ const BUTTONS: Record<WindowButton, ComponentType> = {
   close: CloseButton,
 };
 
+/** Whether this window has the keyboard focus; traffic lights go grey without it, as on macOS. */
+function useWindowFocused(): boolean {
+  const [focused, setFocused] = useState(() => typeof document === "undefined" || document.hasFocus());
+  useEffect(() => {
+    const on = () => setFocused(true);
+    const off = () => setFocused(false);
+    window.addEventListener("focus", on);
+    window.addEventListener("blur", off);
+    let unlisten: (() => void) | undefined;
+    let gone = false;
+    void import("@tauri-apps/api/window")
+      .then(({ getCurrentWindow }) => getCurrentWindow().onFocusChanged(({ payload }) => setFocused(payload)))
+      .then((u) => (gone ? u() : (unlisten = u)))
+      .catch(() => {});
+    return () => {
+      gone = true;
+      window.removeEventListener("focus", on);
+      window.removeEventListener("blur", off);
+      unlisten?.();
+    };
+  }, []);
+  return focused;
+}
+
 export function WindowControls({
   side,
   dialog = false,
@@ -109,10 +133,18 @@ export function WindowControls({
   const layout = usePlatform((s) => s.windowButtons);
   // Linux: macOS-style traffic lights (round red / yellow / green, glyphs on hover).
   const mac = usePlatform((s) => s.os === "linux");
+  const focused = useWindowFocused();
   const buttons = captionButtons(layout, side, dialog, maximize);
   if (buttons.length === 0) return null;
   return (
-    <div className={clsx(styles.captions, side === "left" && styles.captionsLeft, mac && styles.captionsMac)}>
+    <div
+      className={clsx(
+        styles.captions,
+        side === "left" && styles.captionsLeft,
+        mac && styles.captionsMac,
+        mac && !focused && styles.captionsInactive,
+      )}
+    >
       {buttons.map((button) => {
         const Button = BUTTONS[button];
         return <Button key={button} />;

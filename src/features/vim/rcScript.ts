@@ -180,7 +180,7 @@ export function evaluateCondition(text: string, { os, assigned }: RcEnvironment)
       return take(/^\s*\)/) ? value : undefined;
     }
     m = take(/^\s*&(\w+)/);
-    if (m) return m[1] === "ide" ? "OpenIDEA" : undefined;
+    if (m) return m[1] === "ide" ? "Kode" : undefined;
     m = take(/^\s*([a-z_][\w:#]*)/i);
     if (!m || !take(/^\(/)) return undefined;
     const args: Value[] = [];

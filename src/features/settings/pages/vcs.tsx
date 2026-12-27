@@ -700,7 +700,7 @@ function CreationConfirmationRows() {
       <Indented>
         <BoundToggle
           k="vcs.confirmation.applyToExternalFiles"
-          label="Apply to files created outside OpenIDEA"
+          label="Apply to files created outside Kode"
           hint="Automatically add files created by other programs inside the project to Git. Ignored files and files that were already unversioned when this option was enabled or the project opened are left alone. Only available when Add silently is selected."
           disabled={onCreate !== "silently"}
         />
@@ -1228,7 +1228,7 @@ export const VCS_PAGES: PageSpec[] = [
           {
             kind: "custom",
             label: "When files are created",
-            keywords: ["Add silently", "Apply to files created outside OpenIDEA", "external", "unversioned"],
+            keywords: ["Add silently", "Apply to files created outside Kode", "external", "unversioned"],
             component: CreationConfirmationRows,
           },
           {

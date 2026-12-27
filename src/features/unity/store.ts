@@ -24,7 +24,7 @@ export const PROJECT = "unity.project";
 export const CONNECTED = "unity.connected";
 export const PLAYING = "unity.playing";
 export const CAN_PLAY = "unity.canPlay";
-/** The trusted Unity project lacks the OpenIDEA package or needs a newer one. */
+/** The trusted Unity project lacks the Kode package or needs a newer one. */
 export const PACKAGE = "unity.package";
 /** The running Unity Editor's com.unity.pipeline service answers for this project. */
 export const PIPELINE_CONNECTED = "unity.pipelineConnected";
@@ -150,7 +150,7 @@ export function disconnectedReason(state: State): string | null {
       return tx("Open this project in the Unity Editor");
     case "notConnected":
       return tx(
-        "Unity does not answer. Install version 1.1.0 or later of the OpenIDEA package and select OpenIDEA as Unity's external script editor.",
+        "Unity does not answer. Install version 1.1.0 or later of the Kode package and select Kode as Unity's external script editor.",
       );
   }
 }
@@ -226,7 +226,7 @@ export async function recompileScripts() {
   }
 }
 
-/** Adds the OpenIDEA package to the project's manifest, or raises its version. */
+/** Adds the Kode package to the project's manifest, or raises its version. */
 export async function addPackage() {
   const session = projectSession();
   try {
@@ -240,10 +240,10 @@ export async function addPackage() {
       level: "info",
       key: "unity.package",
       userInitiated: true,
-      title: outdated ? "OpenIDEA package updated" : "OpenIDEA package added",
+      title: outdated ? "Kode package updated" : "Kode package added",
       body: outdated
         ? "Switch to Unity to install the new version."
-        : "Switch to Unity to install it. Then select OpenIDEA as the external script editor in Preferences > External Tools and regenerate the project files.",
+        : "Switch to Unity to install it. Then select Kode as the external script editor in Preferences > External Tools and regenerate the project files.",
     });
   } catch (err) {
     if (session !== projectSession()) return;

@@ -4,7 +4,7 @@ import type { PageSpec, SectionSpec } from "./spec";
 const UpdateVersionRow = lazyPage("general.updates", () => import("./UpdatesBody").then((m) => m.UpdateVersionRow));
 const UpdateCheckRow = lazyPage("general.updates", () => import("./UpdatesBody").then((m) => m.UpdateCheckRow));
 
-/** OpenIDEA's own updates; only in builds with an update endpoint. */
+/** Kode's own updates; only in builds with an update endpoint. */
 const IDE_UPDATES: SectionSpec = {
   options: [
     {
@@ -17,7 +17,7 @@ const IDE_UPDATES: SectionSpec = {
       key: "general.autoCheckUpdates",
       background: true,
       label: "Check for updates automatically",
-      hint: "At startup and every 4 hours while OpenIDEA runs. Each new version is announced once per session.",
+      hint: "At startup and every 4 hours while Kode runs. Each new version is announced once per session.",
     },
     {
       kind: "select",
@@ -65,13 +65,13 @@ const LANGUAGE_SERVER_UPDATES: SectionSpec = {
       key: "toolDownloads.autoCheckUpdates",
       background: true,
       label: "Check for language server updates",
-      hint: "Once a day, for the language servers and debuggers OpenIDEA installed. Each new version is announced once.",
+      hint: "Once a day, for the language servers and debuggers Kode installed. Each new version is announced once.",
       children: [
         {
           kind: "toggle",
           key: "toolDownloads.autoDownloadUpdates",
           label: "Download updates automatically",
-          hint: "OpenIDEA downloads release archives and installs them at the next startup. Update npm packages manually. java-analyzer updates are downloaded even when this is off.",
+          hint: "Kode downloads release archives and installs them at the next startup. Update npm packages manually. java-analyzer updates are downloaded even when this is off.",
         },
       ],
     },
@@ -87,13 +87,13 @@ const PLUGIN_UPDATES: SectionSpec = {
       key: "general.autoCheckPluginUpdates",
       background: true,
       label: "Check for plugin updates",
-      hint: "Once a day, when OpenIDEA reads the marketplace. Revoked plugins are disabled either way.",
+      hint: "Once a day, when Kode reads the marketplace. Revoked plugins are disabled either way.",
       children: [
         {
           kind: "toggle",
           key: "general.autoDownloadPluginUpdates",
           label: "Download plugin updates automatically",
-          hint: "Downloaded updates are installed the next time OpenIDEA starts. Updates that ask for new permissions wait for your confirmation.",
+          hint: "Downloaded updates are installed the next time Kode starts. Updates that ask for new permissions wait for your confirmation.",
         },
       ],
     },
@@ -104,7 +104,7 @@ const IDE_KEYWORDS = ["upgrade", "version", "GitHub", "CNB", "channel", "nightly
 const LANGUAGE_SERVER_KEYWORDS = ["language server", "LSP", "debugger", "download"];
 const PLUGIN_KEYWORDS = ["plugin", "marketplace"];
 
-/** System Settings › Updates; without OpenIDEA's own updates (`ide` false) only the plugins' and language servers' sections. */
+/** System Settings › Updates; without Kode's own updates (`ide` false) only the plugins' and language servers' sections. */
 export function updatesPage(ide: boolean): PageSpec {
   return {
     id: "general.updates",

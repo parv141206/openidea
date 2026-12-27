@@ -1,4 +1,4 @@
-/** The optional OpenIDEA account, for the features that need somebody signed in. */
+/** The optional Kode account, for the features that need somebody signed in. */
 import { useEffect, useRef, useState } from "react";
 import type { RequestId } from "@/bindings";
 import { useFormFactor } from "@/platform/formFactor";

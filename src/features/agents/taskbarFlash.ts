@@ -1,6 +1,6 @@
 /**
  * Asks for attention on the taskbar or Dock icon while an agent waits for an answer and no
- * OpenIDEA window is focused (the shell checks that in `window_request_attention`).
+ * Kode window is focused (the shell checks that in `window_request_attention`).
  */
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { call, commands, isTauri } from "@/platform/ipc";
@@ -23,7 +23,7 @@ export function flashTaskbarForRequest() {
   });
 }
 
-/** Stops the flash once nothing waits, the setting is turned off or an OpenIDEA window is focused. */
+/** Stops the flash once nothing waits, the setting is turned off or an Kode window is focused. */
 export function watchTaskbarFlash(): () => void {
   const check = () => {
     if (holdsTaskbarFlash("agent") && !wanted()) releaseTaskbarFlash("agent");

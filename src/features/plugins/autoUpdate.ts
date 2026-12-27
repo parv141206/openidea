@@ -70,7 +70,7 @@ export async function downloadPluginUpdates(updates: readonly PluginUpdate[]): P
       group: "plugins",
       level: "info",
       title: "Plugin updates are ready to install",
-      body: tx`${list}. They are installed the next time OpenIDEA starts.`,
+      body: tx`${list}. They are installed the next time Kode starts.`,
       actions: [{ label: "Install All", run: () => void installAll(downloaded) }],
     });
   }

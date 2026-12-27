@@ -1,4 +1,4 @@
-/** Controls the running Unity Editor of a Unity project (its OpenIDEA package answers). */
+/** Controls the running Unity Editor of a Unity project (its Kode package answers). */
 import { registerActions } from "@/platform/actions";
 import { setContext } from "@/platform/context";
 import { useProject } from "@/platform/project";
@@ -190,8 +190,8 @@ export function activate(): () => void {
       },
       {
         id: "unity.addPackage",
-        title: "Add or Update OpenIDEA Package",
-        description: "Adds the OpenIDEA package to the Unity project's manifest, or raises its version",
+        title: "Add or Update Kode Package",
+        description: "Adds the Kode package to the Unity project's manifest, or raises its version",
         category: "Unity",
         when: PACKAGE,
         visibleWhen: PACKAGE,

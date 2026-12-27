@@ -1,5 +1,5 @@
 /**
- * Strictly CommonMark + GFM TipTap v3 schema for OpenIDEA Markdown in-place editing.
+ * Strictly CommonMark + GFM TipTap v3 schema for Kode Markdown in-place editing.
  *
  * Explicitly disables non-Markdown formatting (underline, highlight, text color,
  * superscript/subscript, paragraph text alignment, merged table cells, multi-block
@@ -155,7 +155,7 @@ const MarkdownCodeBlock = Node.create({
   },
 });
 
-/** Markdown images and their resized HTML form share OpenIDEA's CSP-safe image loader. */
+/** Markdown images and their resized HTML form share Kode's CSP-safe image loader. */
 const MarkdownImage = Node.create({
   name: "markdownImage",
   group: "inline",

@@ -101,7 +101,7 @@ async function downloadAndOffer(
       group: "tools",
       level: "info",
       title: "Language server updates are ready to install",
-      body: tx`${list}. They are installed the next time OpenIDEA starts.`,
+      body: tx`${list}. They are installed the next time Kode starts.`,
       key: "tools-updates-downloaded",
       actions: [{ label: "Install All", run: () => installAll(downloaded) }],
     });

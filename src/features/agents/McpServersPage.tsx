@@ -1,7 +1,7 @@
 /**
  * Settings › Agents › MCP:
  *  - `McpServersPage` (`External Servers`): Installed | Registry tabs matching Agent Plugins
- *  - `IdeMcpServerPage` (`IDE Server`): OpenIDEA's built-in MCP server settings + live tool inspection
+ *  - `IdeMcpServerPage` (`IDE Server`): Kode's built-in MCP server settings + live tool inspection
  */
 import clsx from "clsx";
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
@@ -280,7 +280,7 @@ function IdeToolsList({ tools }: { tools: readonly McpToolSummary[] }) {
   );
 }
 
-/** Settings › Agents › MCP › IDE Server: OpenIDEA's built-in MCP server configuration and tool inspector. */
+/** Settings › Agents › MCP › IDE Server: Kode's built-in MCP server configuration and tool inspector. */
 export function IdeMcpServerPage({ backend = defaultMcpBackend }: { backend?: McpBackend }) {
   const [probe, setProbe] = useState<McpProbeResult | undefined>(undefined);
   // The tools are the IDE's own: they are listed as soon as the page opens.
@@ -297,7 +297,7 @@ export function IdeMcpServerPage({ backend = defaultMcpBackend }: { backend?: Mc
             alive() &&
             setProbe({
               ok: false,
-              serverName: "OpenIDEA",
+              serverName: "Kode",
               serverVersion: null,
               protocolVersion: null,
               tools: [],
@@ -1233,7 +1233,7 @@ function DetectedServerDetail({
         <span>
           <T>
             Detected in an external agent configuration file. Import it to manage and share it across all agents in
-            OpenIDEA.
+            Kode.
           </T>
         </span>
       </div>

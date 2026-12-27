@@ -66,7 +66,7 @@ export function isExternalWorktreeTask(
   return Boolean(task.branch) || parseClaudeWorktreePath(task.cwd) !== null;
 }
 
-/** Whether `task` runs in its own Git worktree (OpenIDEA-managed or external/Claude Code). */
+/** Whether `task` runs in its own Git worktree (Kode-managed or external/Claude Code). */
 export function isWorktreeSession(
   task: Pick<AgentTask, "isolation" | "cwd" | "branch"> & { projectRoot?: string | null },
   projectRoot?: string | null,

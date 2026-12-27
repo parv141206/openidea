@@ -193,7 +193,7 @@ export function activate(): () => void {
       confirm({
         title: tx("Stop Remote Backend"),
         message: tx(
-          "The backend of another OpenIDEA build, for example the one from before an upgrade, still has this project open, so this build can't open it. Stop that backend and open the project? Its terminals, runs and agent sessions end, and changes it hasn't saved are lost.",
+          "The backend of another Kode build, for example the one from before an upgrade, still has this project open, so this build can't open it. Stop that backend and open the project? Its terminals, runs and agent sessions end, and changes it hasn't saved are lost.",
         ),
         ok: tx("Stop Backend and Open"),
         icon: "warning",
@@ -421,7 +421,7 @@ export function activate(): () => void {
           if (!(await confirmLeaveProject(false))) return;
           const ok = await confirm({
             title: tx("Update Remote Server"),
-            message: tx`Update openidea-server on ${session.host} to match this OpenIDEA build? The remote backend will restart, ending its running terminals, runs, and agent sessions, and this window will reconnect automatically.`,
+            message: tx`Update openidea-server on ${session.host} to match this Kode build? The remote backend will restart, ending its running terminals, runs, and agent sessions, and this window will reconnect automatically.`,
             ok: tx("Update and Restart"),
             icon: "warning",
           });

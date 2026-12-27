@@ -660,7 +660,7 @@ async function reportSkippedSources(current: () => boolean): Promise<void> {
   notifications().notify({
     level: "warning",
     title: "Some data sources were skipped",
-    body: tx`This version of OpenIDEA has no driver for ${names}. The entries stay in the data source file: update OpenIDEA to use them.`,
+    body: tx`This version of Kode has no driver for ${names}. The entries stay in the data source file: update Kode to use them.`,
     key: "db-sources-skipped",
   });
 }
@@ -907,14 +907,14 @@ export async function saveSource(
 
 export async function saveSourceVisibility(id: string, available: string[], change: DbVisibilityChange): Promise<void> {
   if (!hostSupports("db_save_source_visibility"))
-    throw new Error(tx("Update the remote OpenIDEA server to edit visibility from the tree."));
+    throw new Error(tx("Update the remote Kode server to edit visibility from the tree."));
   const current = projectRequest();
   try {
     await call(commands.dbSaveSourceVisibility(id, available, change));
   } catch (e) {
     // This command is deliberately separate: older hosts reject it before writing or disconnecting.
     if (message(e).includes("command db_save_source_visibility is not available remotely")) {
-      throw new Error(tx("Update the remote OpenIDEA server to edit visibility from the tree."), { cause: e });
+      throw new Error(tx("Update the remote Kode server to edit visibility from the tree."), { cause: e });
     }
     throw e;
   }

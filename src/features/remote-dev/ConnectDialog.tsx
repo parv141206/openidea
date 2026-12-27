@@ -391,9 +391,7 @@ export function ConnectDialog({
           {container
             ? tx("Select a local project folder to build or start its dev container.")
             : iroh
-              ? tx(
-                  "Connect directly to a paired OpenIDEA server over encrypted peer-to-peer QUIC without SSH or a VPN.",
-                )
+              ? tx("Connect directly to a paired Kode server over encrypted peer-to-peer QUIC without SSH or a VPN.")
               : tx("The project runs on the remote host; the IDE backend is installed there on first use.")}
         </p>
         {(distros.length > 0 || canUseContainer || canUseIroh) && (

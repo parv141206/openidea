@@ -5,7 +5,7 @@ import { isWebMode } from "./webBridge";
 const OPENABLE_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 const isWebLink = (url: URL) => url.protocol === "http:" || url.protocol === "https:";
 
-/** Maximum time URL handlers may take before OpenIDEA aborts them and opens the browser. */
+/** Maximum time URL handlers may take before Kode aborts them and opens the browser. */
 export const URL_HANDLER_TIMEOUT_MS = 2000;
 
 export interface UrlHandler {

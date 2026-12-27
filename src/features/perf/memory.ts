@@ -28,14 +28,14 @@ export function summarizeMemory(m: Pick<AppMetrics, "memory" | "rssBytes"> | nul
   return { app, languageServers, agents, processes, total: parts.length ? parts.reduce((a, b) => a + b, 0) : null };
 }
 
-/** Status bar text: `OpenIDEA 560M` (no denominator: there is no heap limit to compare with). */
+/** Status bar text: `Kode 560M` (no denominator: there is no heap limit to compare with). */
 export function indicatorLabel(s: MemorySummary): string {
-  return s.app == null ? "OpenIDEA –" : `OpenIDEA ${formatBytes(s.app)}`;
+  return s.app == null ? "Kode –" : `Kode ${formatBytes(s.app)}`;
 }
 
-/** Status bar tooltip: `OpenIDEA 560 MB · language servers 1.1 GB · agents 320 MB · processes 80 MB`. */
+/** Status bar tooltip: `Kode 560 MB · language servers 1.1 GB · agents 320 MB · processes 80 MB`. */
 export function indicatorTooltip(s: MemorySummary): string {
-  const parts = [`OpenIDEA ${formatSize(s.app)}`];
+  const parts = [`Kode ${formatSize(s.app)}`];
   if (s.languageServers != null) parts.push(`language servers ${formatSize(s.languageServers)}`);
   if (s.agents != null) parts.push(`agents ${formatSize(s.agents)}`);
   if (s.processes != null) parts.push(`processes ${formatSize(s.processes)}`);
@@ -62,7 +62,7 @@ export interface BreakdownRow {
   cpu: string;
   pid: number;
   processes: number;
-  /** A language server, agent, run, terminal or other child the user may end (never OpenIDEA's own processes). */
+  /** A language server, agent, run, terminal or other child the user may end (never Kode's own processes). */
   endable: boolean;
   /** Per-process breakdown when `processes > 1` (root process + top descendants). */
   children: BreakdownChild[];
@@ -259,7 +259,7 @@ export function applyPinnedSections(
 }
 
 const SECTIONS: Array<{ kind: MemoryCategory; title: string }> = [
-  { kind: "app", title: "OpenIDEA" },
+  { kind: "app", title: "Kode" },
   { kind: "languageServer", title: "Language servers" },
   { kind: "agent", title: "Agents" },
   { kind: "process", title: "Debug adapters & processes" },

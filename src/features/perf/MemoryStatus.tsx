@@ -1,5 +1,5 @@
 /**
- * Memory indicator ("OpenIDEA 560M") with local host CPU/Memory sparklines,
+ * Memory indicator ("Kode 560M") with local host CPU/Memory sparklines,
  * disk headroom, and a process & diagnostics popup. Hidden by default so laptops
  * pay zero polling cost unless the user opts in via the status bar menu.
  */

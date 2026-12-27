@@ -9,7 +9,7 @@
  *   several runs) or several lines becomes `{% blocktrans %}…{% endblocktrans %}`, because a
  *   Django tag cannot span lines and text mixed with variables is what `blocktrans` is for.
  * Surrounding whitespace is left outside the wrapped range (PyCharm skips one trailing
- * whitespace element; OpenIDEA trims both ends so indentation and trailing newlines stay put).
+ * whitespace element; Kode trims both ends so indentation and trailing newlines stay put).
  * Selections cut into a template tag, variable, comment, `comment`/`verbatim`/`blocktrans` block
  * or HTML tag markup are rejected, as are selections containing a Django tag (`{% … %}`).
  */

@@ -297,7 +297,7 @@ export interface LanguagesValid {
       downloadSources: boolean;
       /** Always update snapshots: `-U` on Maven runs, `java.maven.updateSnapshots` for jdtls. */
       updateSnapshots: boolean;
-      /** Who runs the gutter's JUnit 5 tests: OpenIDEA's runner or Surefire. */
+      /** Who runs the gutter's JUnit 5 tests: Kode's runner or Surefire. */
       runTestsUsing: "ide" | "maven";
     };
   };
