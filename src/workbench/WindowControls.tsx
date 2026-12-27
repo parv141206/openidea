@@ -37,7 +37,7 @@ function MinimizeButton() {
   return (
     <button
       type="button"
-      className={styles.caption}
+      className={clsx(styles.caption, styles.captionMin)}
       aria-label={t("window.caption.minimize")}
       title={t("window.caption.minimize")}
       onClick={() => withWindow((w) => w.minimize())}
@@ -77,7 +77,7 @@ function MaximizeButton() {
   return (
     <button
       type="button"
-      className={styles.caption}
+      className={clsx(styles.caption, styles.captionMax)}
       aria-label={label}
       title={label}
       onClick={() =>
@@ -107,10 +107,12 @@ export function WindowControls({
   maximize?: boolean;
 }) {
   const layout = usePlatform((s) => s.windowButtons);
+  // Linux: macOS-style traffic lights (round red / yellow / green, glyphs on hover).
+  const mac = usePlatform((s) => s.os === "linux");
   const buttons = captionButtons(layout, side, dialog, maximize);
   if (buttons.length === 0) return null;
   return (
-    <div className={clsx(styles.captions, side === "left" && styles.captionsLeft)}>
+    <div className={clsx(styles.captions, side === "left" && styles.captionsLeft, mac && styles.captionsMac)}>
       {buttons.map((button) => {
         const Button = BUTTONS[button];
         return <Button key={button} />;
