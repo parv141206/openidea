@@ -425,6 +425,7 @@ function NotebookDocument({ session }: { session: NotebookSession }) {
                       frozen={disabled}
                       running={state.running}
                       since={state.executing?.cell === cell.id ? state.executing.since : null}
+                      input={state.executing?.cell === cell.id ? state.input : null}
                       queued={state.queued.has(cell.id)}
                       doc={state.cellDocs.get(cell.id)}
                       reveal={reveal?.cell === cell.id ? reveal : null}
@@ -435,6 +436,22 @@ function NotebookDocument({ session }: { session: NotebookSession }) {
                       onToggleCollapsed={() => toggle(session.collapsedCells, cell.id)}
                       onToggleOutputs={() => toggle(session.hiddenOutputs, cell.id)}
                     />
+                    {!disabled && (
+                      <div className={styles.inserter}>
+                        <button
+                          type="button"
+                          onClick={() => session.edit({ type: "insertCell", after: cell.id, cellType: "code" })}
+                        >
+                          + Code
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => session.edit({ type: "insertCell", after: cell.id, cellType: "markdown" })}
+                        >
+                          + Markdown
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -494,6 +511,7 @@ function NotebookCellView({
   frozen,
   running,
   since,
+  input,
   queued,
   doc,
   reveal,
@@ -513,6 +531,8 @@ function NotebookCellView({
   running: boolean;
   /** When this cell started running, if it is the one running. */
   since: number | null;
+  /** The pending `input()` prompt, when this cell is the one running. */
+  input: { prompt: string; password: boolean } | null;
   queued: boolean;
   doc?: NotebookCellDoc;
   reveal: CellReveal | null;
@@ -707,6 +727,7 @@ function NotebookCellView({
       ) : (
         <CellOutputs outputs={cell.outputs} />
       )}
+      {input && <InputPrompt key={input.prompt} prompt={input} onSubmit={(value) => void session.answerInput(value)} />}
       {cell.cellType === "code" && !collapsed && session.truncated.has(cell.id) && (
         <p className={styles.notice}>
           {tx(
@@ -715,6 +736,38 @@ function NotebookCellView({
         </p>
       )}
     </section>
+  );
+}
+
+/** The running cell's `input()` prompt: Enter sends the line to Python, as in Jupyter. */
+function InputPrompt({
+  prompt,
+  onSubmit,
+}: {
+  prompt: { prompt: string; password: boolean };
+  onSubmit: (value: string) => void;
+}) {
+  const [value, setValue] = useState("");
+  return (
+    <form
+      className={styles.inputPrompt}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit(value);
+      }}
+    >
+      {prompt.prompt && <span className={styles.inputLabel}>{prompt.prompt}</span>}
+      <input
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- the kernel is waiting on this field
+        autoFocus
+        type={prompt.password ? "password" : "text"}
+        value={value}
+        spellCheck={false}
+        aria-label={prompt.prompt || "Input"}
+        onChange={(event) => setValue(event.target.value)}
+        onKeyDown={(event) => event.stopPropagation()}
+      />
+    </form>
   );
 }
 

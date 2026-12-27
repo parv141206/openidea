@@ -81,6 +81,8 @@ pub enum KernelState {
     Starting,
     Idle,
     Busy,
+    /// Busy and waiting for an answer to `input()`; the status message is `{"prompt", "password"}`.
+    Input,
     Dead,
 }
 
@@ -90,6 +92,7 @@ impl KernelState {
             Self::Starting => "starting",
             Self::Idle => "idle",
             Self::Busy => "busy",
+            Self::Input => "input",
             Self::Dead => "dead",
         }
     }
@@ -334,6 +337,12 @@ impl KernelManager {
             let _drained = slot.operation.lock().await;
         }
         Ok(())
+    }
+
+    /// Answers the running cell's `input()` prompt.
+    pub fn input_reply(&self, notebook: &Path, value: String) -> IdeResult<()> {
+        let slot = self.slots.lock().get(notebook).cloned();
+        slot.ok_or_else(|| IdeError::unavailable("the notebook's kernel is not running"))?.debug.input_reply(value)
     }
 
     pub async fn restart(&self, notebook: &Path) -> IdeResult<()> {

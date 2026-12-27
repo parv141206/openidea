@@ -106,6 +106,11 @@ pub async fn notebook_interrupt(host: &Host, window: &str, id: String) -> IdeRes
 }
 
 #[command(trust = trusted)]
+pub async fn notebook_input_reply(host: &Host, window: &str, id: String, value: String) -> IdeResult<()> {
+    host.project(window)?.notebooks.input_reply(&id, value)
+}
+
+#[command(trust = trusted)]
 pub async fn notebook_variables(
     host: &Host,
     window: &str,
@@ -284,6 +289,7 @@ ide_command::domain!(
     notebook_execute,
     notebook_get,
     notebook_interrupt,
+    notebook_input_reply,
     notebook_open,
     notebook_redo,
     notebook_reload,

@@ -1,7 +1,7 @@
 use super::process::Process;
 use super::{ExecutionResult, KernelOutput, KernelState, KernelTarget, OutputCallback, StatusCallback};
 use ide_core::{CancellationToken, IdeError, IdeResult};
-use jupyter_protocol::{ExecuteRequest, JupyterMessage, KernelInfoRequest, ShutdownRequest};
+use jupyter_protocol::{ExecuteRequest, InputReply, JupyterMessage, KernelInfoRequest, ShutdownRequest};
 use jupyter_zmq_client::{Connection, DealerSendConnection, RawMessage};
 use parking_lot::Mutex;
 use serde_json::{Value, json};
@@ -123,6 +123,7 @@ enum Channel {
     Shell,
     Iopub,
     Control,
+    Stdin,
 }
 
 /// A `disconnect` sent before an interrupt: its seq, and who waits for the answer.
@@ -141,9 +142,28 @@ pub(super) struct DebugPort {
     capable: Arc<AtomicBool>,
     /// A `disconnect` sent before an interrupt, by seq, and who waits for its answer.
     release: Arc<Mutex<Option<Release>>>,
+    /// Answers to the running cell's `input()` prompt (the stdin channel). Kept per notebook
+    /// beside the debugger since both outlive one kernel generation.
+    input: Arc<Mutex<Option<mpsc::UnboundedSender<String>>>>,
 }
 
 impl DebugPort {
+    /// Sends `value` as the answer to the kernel's pending `input()` request.
+    pub fn input_reply(&self, value: String) -> IdeResult<()> {
+        let sender = self.input.lock().clone();
+        sender
+            .filter(|sender| !sender.is_closed())
+            .ok_or_else(|| IdeError::unavailable("the notebook is not waiting for input"))?
+            .send(value)
+            .map_err(|_| IdeError::unavailable("the notebook is not waiting for input"))
+    }
+
+    fn open_input(&self) -> mpsc::UnboundedReceiver<String> {
+        let (tx, rx) = mpsc::unbounded_channel();
+        *self.input.lock() = Some(tx);
+        rx
+    }
+
     /// Hands a debug reply or event to the open session; false for any other message.
     fn route(&self, kind: &str, content: &Value) -> bool {
         if kind != "debug_reply" && kind != "debug_event" {
@@ -350,7 +370,12 @@ fn protocol(error: impl std::fmt::Display) -> IdeError {
 /// How messages reach the kernel: ZeroMQ to a process the IDE owns, or a Jupyter server.
 #[expect(clippy::large_enum_variant, reason = "one per running kernel")]
 enum Link {
-    Local { process: Process, shell: DealerSendConnection, control: mpsc::Sender<JupyterMessage> },
+    Local {
+        process: Process,
+        shell: DealerSendConnection,
+        stdin: DealerSendConnection,
+        control: mpsc::Sender<JupyterMessage>,
+    },
     Remote(remote::Link),
 }
 
@@ -377,6 +402,14 @@ impl Link {
         }
     }
 
+    /// Answers an `input()` prompt. Remote kernels run with stdin off.
+    async fn input_reply(&mut self, value: String) -> IdeResult<()> {
+        match self {
+            Self::Local { stdin, .. } => send(stdin, InputReply { value, ..Default::default() }.into()).await,
+            Self::Remote(_) => Ok(()),
+        }
+    }
+
     fn stderr(&self) -> String {
         match self {
             Self::Local { process, .. } => process.stderr(),
@@ -387,6 +420,7 @@ impl Link {
 
 struct Session {
     link: Link,
+    debug: DebugPort,
     frames: mpsc::Receiver<Frame>,
     failure: Failure,
     _readers: Readers,
@@ -408,19 +442,27 @@ impl Session {
                 let (link, reader) = remote::connect(kernel, tx, failure.clone(), queued, debug.clone()).await?;
                 let (control, writer) = link.control();
                 debug.attach(control);
-                return Ok(Self { link: Link::Remote(link), frames, failure, _readers: Readers(vec![reader, writer]) });
+                return Ok(Self {
+                    link: Link::Remote(link),
+                    debug: debug.clone(),
+                    frames,
+                    failure,
+                    _readers: Readers(vec![reader, writer]),
+                });
             }
         };
         let (process, info) = Process::spawn(runtime, notebook, python).await?;
         let session = Uuid::new_v4().to_string();
         let identity = jupyter_zmq_client::peer_identity_for_session(&session).map_err(protocol)?;
-        let (iopub, shell, control) = tokio::try_join!(
+        let (iopub, shell, stdin, control) = tokio::try_join!(
             jupyter_zmq_client::create_client_iopub_connection(&info, "", &session),
-            jupyter_zmq_client::create_client_shell_connection_with_identity(&info, &session, identity),
+            jupyter_zmq_client::create_client_shell_connection_with_identity(&info, &session, identity.clone()),
+            jupyter_zmq_client::create_client_stdin_connection_with_identity(&info, &session, identity),
             jupyter_zmq_client::create_client_control_connection(&info, &session),
         )
         .map_err(protocol)?;
         let (shell, shell_recv) = shell.split();
+        let (stdin, stdin_recv) = stdin.split();
         let (control, control_recv) = control.split();
         let (control, writer) = control_writer(control);
         debug.attach(control.clone());
@@ -430,10 +472,17 @@ impl Session {
         let readers = Readers(vec![
             reader(iopub, Channel::Iopub, tx.clone(), failure.clone(), queued.clone(), debug.clone()),
             reader(shell_recv, Channel::Shell, tx.clone(), failure.clone(), queued.clone(), debug.clone()),
+            reader(stdin_recv, Channel::Stdin, tx.clone(), failure.clone(), queued.clone(), debug.clone()),
             reader(control_recv, Channel::Control, tx, failure.clone(), queued, debug.clone()),
             writer,
         ]);
-        Ok(Self { link: Link::Local { process, shell, control }, frames, failure, _readers: readers })
+        Ok(Self {
+            link: Link::Local { process, shell, stdin, control },
+            debug: debug.clone(),
+            frames,
+            failure,
+            _readers: readers,
+        })
     }
 
     /// Waits for the kernel to answer; whether it has a debugger (`kernel_info_reply`).
@@ -499,12 +548,15 @@ impl Session {
         }
         let expressions = execution.expressions.take();
         let silent = expressions.is_some();
+        // `input()` works for local kernels: the answer comes from the notebook's input box.
+        let stdin = !silent && matches!(self.link, Link::Local { .. });
+        let mut answers = self.debug.open_input();
         let request: JupyterMessage = ExecuteRequest {
             code: std::mem::take(&mut execution.code),
             silent,
             store_history: !silent,
             user_expressions: expressions,
-            allow_stdin: false,
+            allow_stdin: stdin,
             stop_on_error: true,
         }
         .into();
@@ -552,9 +604,23 @@ impl Session {
                     }
                     if let Some(message) = self.link.death()? { return Err(IdeError::unavailable(message)); }
                 },
+                Some(value) = answers.recv(), if stdin => {
+                    self.link.input_reply(value).await?;
+                    status(notebook, KernelState::Busy, None);
+                },
                 frame = self.frames.recv() => {
                     let frame = frame.ok_or_else(|| IdeError::unavailable("kernel readers closed during execution"))?;
                     if frame.parent != request_id { continue; }
+                    if frame.channel == Channel::Stdin {
+                        if frame.kind == "input_request" {
+                            let prompt = json!({
+                                "prompt": frame.content.get("prompt").and_then(Value::as_str).unwrap_or(""),
+                                "password": frame.content.get("password").and_then(Value::as_bool).unwrap_or(false),
+                            });
+                            status(notebook, KernelState::Input, Some(prompt.to_string()));
+                        }
+                        continue;
+                    }
                     let decision = budget.decide(&frame);
                     completion.observe(&frame, &request_id)?;
                     // Before the idle/reply return below, so an interrupted run is timed too.

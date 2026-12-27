@@ -32,6 +32,7 @@ export const notebookBackend = {
   redo: (id: string) => call(commands.notebookRedo(id)),
   close: (id: string) => call(commands.notebookClose(id)),
   interrupt: (id: string) => call(commands.notebookInterrupt(id)),
+  inputReply: (id: string, value: string) => call(commands.notebookInputReply(id, value)),
   restart: (id: string) => call(commands.notebookRestart(id)),
   execute: (
     id: string,
@@ -75,6 +76,8 @@ export interface NotebookViewState {
   queued: ReadonlySet<string>;
   frozen: boolean;
   kernel: string;
+  /** The running cell's pending `input()` prompt. */
+  input: { prompt: string; password: boolean } | null;
   python: string | null;
   environments: Sdk[];
   /** Saved Jupyter servers and their kernel specs. */
@@ -203,6 +206,7 @@ export class NotebookSession {
     queued: new Set(),
     frozen: false,
     kernel: "idle",
+    input: null,
     python: null,
     environments: [],
     servers: [],
@@ -447,7 +451,17 @@ export class NotebookSession {
       this.recover("load");
       const offKernel = onIdeEvent("notebookKernel", (event) => {
         if (this.disposed || event.path !== snapshot.path || event.id !== snapshot.id) return;
-        this.publish({ kernel: event.state });
+        if (event.state === "input") {
+          let input = { prompt: "", password: false };
+          try {
+            input = { ...input, ...(JSON.parse(event.message ?? "{}") as Partial<typeof input>) };
+          } catch {
+            /* a bare prompt */
+          }
+          this.publish({ kernel: "busy", input });
+          return;
+        }
+        this.publish({ kernel: event.state, input: null });
         if (event.message) this.reportOperation(event.message, "kernel");
       });
       // Another program wrote the file (a save replaces it, so it can arrive as created).
@@ -793,9 +807,15 @@ export class NotebookSession {
       .finally(() => {
         this.request = null;
         this.execution = null;
-        this.publish({ running: false, executing: null, queued: new Set() });
+        this.publish({ running: false, executing: null, queued: new Set(), input: null });
       });
     return this.execution;
+  }
+  /** Sends `value` to the running cell's `input()`. */
+  async answerInput(value: string) {
+    if (!this.state.snapshot || !this.state.input) return;
+    this.publish({ input: null });
+    await this.backend.inputReply(this.state.snapshot.id, value);
   }
   async interrupt() {
     this.executionCancelled = true;

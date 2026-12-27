@@ -281,6 +281,12 @@ impl NotebookService {
         Ok(snapshot)
     }
 
+    /// Answers the running cell's `input()` prompt.
+    pub fn input_reply(&self, id: &str, value: String) -> IdeResult<()> {
+        let document = self.resolve(id)?;
+        self.kernels.input_reply(&document.path, value)
+    }
+
     pub async fn interrupt(&self, id: &str) -> IdeResult<()> {
         let document = self.resolve(id)?;
         let batch = document.state.lock().active.clone();
