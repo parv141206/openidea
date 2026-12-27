@@ -9,6 +9,7 @@ import {
   type CSSProperties,
 } from "react";
 import { flushSync } from "react-dom";
+import { installScrollLatch } from "./scrollLatch";
 import { EditorSelection } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -65,6 +66,10 @@ function NotebookDocument({ session }: { session: NotebookSession }) {
   const root = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const publishedOutline = useRef<string | null>(null);
+  useEffect(() => {
+    const host = root.current;
+    return host ? installScrollLatch(host, () => scroll.current) : undefined;
+  }, []);
   const [selected, select] = useState<string | null>(session.selectedCell);
   const [view] = useState<NotebookView>(() => ({}));
   // A notebook shown again keeps the cell selected since its last reveal.
