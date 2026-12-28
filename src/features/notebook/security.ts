@@ -218,7 +218,13 @@ function htmlRoot(html: string, markdown = false): HTMLElement {
     if (style && /url\s*\(|image-set\s*\(|src\s*\(|https?:|\/\/|@|\\|expression\s*\(|behavior|binding/i.test(style))
       node.removeAttribute("style");
     const src = node.getAttribute("src");
-    if (src && !RASTER.test(src) && !(markdown && src.startsWith("attachment:"))) node.removeAttribute("src");
+    if (src && !RASTER.test(src) && !(markdown && src.startsWith("attachment:"))) {
+      // Relative Markdown images are files next to the notebook: the cell view loads them through
+      // the backend (never by URL), so keep the path aside.
+      if (markdown && node.localName === "img" && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(src))
+        node.setAttribute("data-notebook-src", src);
+      node.removeAttribute("src");
+    }
     if (!markdown) node.removeAttribute("href");
   }
   return root;

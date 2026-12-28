@@ -1,3 +1,4 @@
+import { call, commands } from "@/platform/ipc";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Anser from "anser";
 import { releaseDetached } from "@/platform/detachedDocument";
@@ -198,8 +199,34 @@ export function MarkdownCell({ source, attachments, path }: { source: string; at
     if (!root) return;
     root.innerHTML = parsed.html;
     resolveMarkdownAttachments(root, attachmentKey ? JSON.parse(attachmentKey) : null);
-    return () => root.replaceChildren();
-  }, [parsed, attachmentKey]);
+    let live = true;
+    // Relative image paths (`![x](diagrams/a.png)`) resolve against the notebook's folder, as in
+    // Jupyter and PyCharm; the backend reads them as data: URLs.
+    for (const img of root.querySelectorAll("img[data-notebook-src]")) {
+      const src = img.getAttribute("data-notebook-src");
+      if (!src) continue;
+      let rel: string;
+      try {
+        rel = decodeURIComponent(src.split(/[?#]/)[0]!);
+      } catch {
+        continue;
+      }
+      const dir = path.replace(/[\\/][^\\/]*$/, "");
+      const full = rel.startsWith("/") ? rel : `${dir}/${rel}`;
+      img.removeAttribute("src");
+      void call(commands.fsReadImage(full))
+        .then((url) => {
+          if (live) img.setAttribute("src", url);
+        })
+        .catch(() => {
+          if (live) img.replaceWith(document.createTextNode(img.getAttribute("alt") || rel));
+        });
+    }
+    return () => {
+      live = false;
+      root.replaceChildren();
+    };
+  }, [parsed, attachmentKey, path]);
   const openLink = (linkElement: Element) => {
     try {
       const link = resolveLink(path, linkElement.getAttribute("data-notebook-href") ?? "");

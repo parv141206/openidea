@@ -129,7 +129,10 @@ pub fn smooth_scrolling_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
             let enabled = webview
                 .try_state::<crate::state::AppState>()
                 .is_some_and(|s| s.global_settings.effective().appearance.smooth_scrolling);
-            let _ = webview.with_webview(move |platform| set_smooth_scrolling(&platform, enabled));
+            let _ = webview.with_webview(move |platform| {
+                set_smooth_scrolling(&platform, enabled);
+                block_pinch_zoom(&platform);
+            });
         })
         .build()
 }
@@ -140,6 +143,20 @@ pub fn set_smooth_scrolling(platform: &tauri::webview::PlatformWebview, enabled:
     if let Some(settings) = platform.inner().settings() {
         settings.set_enable_smooth_scrolling(enabled);
     }
+}
+
+/// Swallows touchpad pinch events before WebKitWebView's class handler turns them into page
+/// zoom: a native IDE does not scale its whole UI on a pinch (Ctrl+= / Ctrl+- zoom instead).
+#[cfg(target_os = "linux")]
+fn block_pinch_zoom(platform: &tauri::webview::PlatformWebview) {
+    use gtk::prelude::WidgetExt;
+    platform.inner().connect_event(|_, event| {
+        if event.event_type() == gtk::gdk::EventType::TouchpadPinch {
+            gtk::glib::Propagation::Stop
+        } else {
+            gtk::glib::Propagation::Proceed
+        }
+    });
 }
 
 /// The first NVIDIA driver series and WebKitGTK release seen starting on Wayland without
